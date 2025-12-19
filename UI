@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>执法台账追踪记录平台</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(255, 255, 255, 0.08);
+      --panel-strong: rgba(255, 255, 255, 0.14);
+      --accent: #38bdf8;
+      --accent-2: #fbbf24;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --success: #22d3ee;
+      --danger: #f43f5e;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Gill Sans", "Trebuchet MS", "Noto Sans SC", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.18), transparent 26%),
+                  radial-gradient(circle at 80% 0%, rgba(251, 191, 36, 0.15), transparent 30%),
+                  linear-gradient(135deg, #0b1220 0%, #0f172a 50%, #111827 100%);
+      padding: 28px;
+    }
+    h1, h2, h3 { margin: 0; }
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tab {
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--panel-strong);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(6px);
+    }
+    .tab.active {
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-strong);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+    .grid.two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .grid.three { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    label {
+      display: block;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: #0b1220;
+      border: 1px solid var(--panel-strong);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 15px;
+      transition: border 0.2s ease, transform 0.1s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    .btn {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #0f172a;
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(56, 189, 248, 0.45); }
+    .btn:active { transform: translateY(0); }
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .switch input { width: auto; accent-color: var(--accent); }
+    .radio-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .radio-option {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 14px;
+    }
+    input[type="checkbox"], input[type="radio"] {
+      width: auto;
+      padding: 0;
+      margin: 0;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      accent-color: var(--accent);
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--panel-strong);
+      vertical-align: top;
+    }
+    th { text-align: left; color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--panel-strong);
+      border: 1px solid var(--panel);
+      font-size: 13px;
+    }
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    }
+    .bar-wrap {
+      background: #0b1220;
+      border-radius: 999px;
+      padding: 4px;
+      border: 1px solid var(--panel-strong);
+    }
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--panel-strong);
+      border: 1px solid var(--panel);
+    }
+    .chart-stack { display: flex; flex-direction: column; gap: 10px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .spark {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(6px, 1fr));
+      align-items: end;
+      gap: 4px;
+      height: 48px;
+    }
+    .spark span {
+      display: block;
+      width: 100%;
+      background: linear-gradient(180deg, var(--accent), #155e75);
+      border-radius: 6px 6px 2px 2px;
+    }
+    @media (max-width: 720px) {
+      body { padding: 16px; }
+      .header { flex-direction: column; gap: 10px; }
+      .grid.two, .grid.three { grid-template-columns: 1fr; }
+      table { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div>
+        <h1>执法台账追踪记录平台</h1>
+        <p style="color: var(--muted); margin-top: 6px;">录入—生成台账—可视化，一站式跟踪执法线索与处罚动态</p>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="form">① 执法字段录入</button>
+        <button class="tab" data-tab="ledger">② 自动生成台账</button>
+        <button class="tab" data-tab="viz">③ 全字段可视化</button>
+      </div>
+    </div>
+
+    <section class="section active" id="form">
+      <div class="card">
+        <h2 style="margin-bottom: 14px;">执法字段输入</h2>
+        <form id="record-form" class="grid two">
+          <div>
+            <label for="source">甲方源头</label>
+            <select id="source" required>
+              <option value="">请选择</option>
+              <option>综办转办</option>
+              <option>大厅转办</option>
+              <option>数据转办</option>
+              <option>技术转办</option>
+              <option>网安转办</option>
+              <option>领导指示</option>
+            </select>
+          </div>
+          <div>
+            <label for="issueDate">约谈下发时间</label>
+            <input id="issueDate" type="date" required>
+          </div>
+          <div>
+            <label for="product">处罚所涉产品（如：微信视频号）</label>
+            <input id="product" type="text" placeholder="填写具体产品或功能" required>
+          </div>
+          <div>
+            <label for="categoryPrimary">问题类别（一级）</label>
+            <select id="categoryPrimary" required>
+              <option value="">请选择</option>
+              <option>生态</option>
+              <option>涉政</option>
+              <option>数据安全</option>
+            </select>
+          </div>
+          <div>
+            <label for="categorySecondary">问题类别（二级）</label>
+            <select id="categorySecondary" required>
+              <option value="">请先选择一级类别</option>
+            </select>
+          </div>
+          <div>
+            <label for="penaltyMethod">处罚方式</label>
+            <select id="penaltyMethod" required>
+              <option value="">请选择</option>
+              <option>罚款</option>
+              <option>限期整改</option>
+              <option>账户/群组处置</option>
+              <option>处理相关责任人</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <div>
+            <label for="penaltyAmount">处罚金额（元）</label>
+            <input id="penaltyAmount" type="number" min="0" step="0.01" placeholder="可为空">
+          </div>
+          <div>
+            <label>是否涉及功能改动</label>
+            <div class="radio-group">
+              <label class="radio-option">
+                <input type="radio" name="featureInvolved" id="featureChangeYes" value="yes">
+                <span>是</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="featureInvolved" id="featureChangeNo" value="no" checked>
+                <span>否</span>
+              </label>
+            </div>
+          </div>
+          <div class="grid" style="grid-column: 1/-1;">
+            <div>
+              <label for="background">处罚背景</label>
+              <textarea id="background" placeholder="请填写处罚依据、具体违规点描述、专项（如有）"></textarea>
+              <div style="color: var(--muted); font-size: 12px; margin-top: 6px;">请填写处罚依据、具体违规点描述、专项（如有）</div>
+            </div>
+            <div>
+              <label for="peerSituation">同类型处罚友商情况</label>
+              <input id="peerSituation" type="text" placeholder="填写同类问题在友商的处罚情况">
+            </div>
+          </div>
+          <div style="grid-column: 1/-1; display: flex; justify-content: flex-end; margin-top: 6px;">
+            <button class="btn" type="submit">保存记录</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="ledger">
+      <div class="card">
+        <div style="display:flex; justify-content: space-between; align-items:center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;">
+          <h2>自动台账</h2>
+          <div class="chips" id="ledger-summary"></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table id="ledger-table">
+            <thead>
+              <tr>
+                <th>时间</th>
+                <th>甲方源头</th>
+                <th>所涉产品</th>
+                <th>问题类别</th>
+                <th>处罚方式</th>
+                <th>金额</th>
+                <th>功能改动</th>
+                <th>同类型处罚友商情况</th>
+                <th>处罚背景</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="viz">
+      <div class="grid two">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">甲方源头分布</h3>
+          <div id="chart-source" class="chart-stack"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px;">约谈下发时间（月度趋势）</h3>
+          <div id="chart-date" class="chart-stack"></div>
+        </div>
+      </div>
+
+      <div class="grid three">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">问题类别（一级）</h3>
+          <div id="chart-cat-primary" class="chart-stack"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px;">问题类别（二级 Top）</h3>
+          <div id="chart-cat-secondary" class="chart-stack"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px;">处罚方式分布</h3>
+          <div id="chart-penalty" class="chart-stack"></div>
+        </div>
+      </div>
+
+      <div class="grid two">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">处罚金额概览</h3>
+          <div class="grid three" id="amount-stats"></div>
+          <div style="margin-top:14px;">
+            <p style="color: var(--muted); margin-bottom:6px;">按时间顺序金额波动</p>
+            <div class="spark" id="amount-spark"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px;">功能改动涉入</h3>
+          <div id="chart-feature" class="chart-stack"></div>
+          <h3 style="margin:18px 0 8px;">处罚所涉产品</h3>
+          <div class="chips" id="product-chips"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">处罚背景热词</h3>
+        <div class="chips" id="background-tags"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const categoryMap = {
+      "生态": ["水军", "谣言", "网暴", "侮辱", "饭圈", "负面情绪", "假冒伪冒", "未保", "AI滥用", "营商环境", "短视频", "直播", "色情低俗", "恐怖血腥", "其他"],
+      "涉政": ["红二", "主要领导人", "历史虚无", "民族宗教", "暴恐", "重大时间节点", "其他"],
+      "数据安全": ["隐私政策配置", "第三方共享", "数据主体权益", "个性化推荐", "权限收集", "安全技术措施"]
+    };
+
+    const storageKey = "enforcement-ledger";
+    let records = [];
+
+    const sampleRecords = [
+      {
+        source: "综办转办",
+        issueDate: "2025-12-16",
+        product: "微信视频号",
+        categoryPrimary: "生态",
+        categorySecondary: "网暴",
+        penaltyMethod: "限期整改",
+        penaltyAmount: 0,
+        featureInvolved: true,
+        peerSituation: "竞品A同场景已暂停互动功能整改",
+        background: "直播互动场景存在网暴评论，需整改弹幕审核策略"
+      },
+      {
+        source: "领导指示",
+        issueDate: "2025-11-30",
+        product: "短视频推荐",
+        categoryPrimary: "数据安全",
+        categorySecondary: "个性化推荐",
+        penaltyMethod: "罚款",
+        penaltyAmount: 120000,
+        featureInvolved: false,
+        peerSituation: "同行B收到监管约谈，已补充推荐透明度说明",
+        background: "个性化推荐透明度不足，需补充隐私政策与展示开关"
+      },
+      {
+        source: "网安转办",
+        issueDate: "2025-12-10",
+        product: "群聊与动态",
+        categoryPrimary: "涉政",
+        categorySecondary: "重大时间节点",
+        penaltyMethod: "账户/群组处置",
+        penaltyAmount: 0,
+        featureInvolved: true,
+        peerSituation: "暂未发现同类处罚信息",
+        background: "群聊动态在敏感日期出现涉政内容，处置并加强审核"
+      }
+    ];
+
+    const dom = {
+      tabs: document.querySelectorAll(".tab"),
+      sections: document.querySelectorAll(".section"),
+      categoryPrimary: document.getElementById("categoryPrimary"),
+      categorySecondary: document.getElementById("categorySecondary"),
+      form: document.getElementById("record-form"),
+      ledgerBody: document.querySelector("#ledger-table tbody"),
+      ledgerSummary: document.getElementById("ledger-summary"),
+      charts: {
+        source: document.getElementById("chart-source"),
+        date: document.getElementById("chart-date"),
+        catPrimary: document.getElementById("chart-cat-primary"),
+        catSecondary: document.getElementById("chart-cat-secondary"),
+        penalty: document.getElementById("chart-penalty"),
+        feature: document.getElementById("chart-feature"),
+      },
+      amountStats: document.getElementById("amount-stats"),
+      amountSpark: document.getElementById("amount-spark"),
+      productChips: document.getElementById("product-chips"),
+      backgroundTags: document.getElementById("background-tags"),
+      inputs: {
+        source: document.getElementById("source"),
+        issueDate: document.getElementById("issueDate"),
+        product: document.getElementById("product"),
+        penaltyMethod: document.getElementById("penaltyMethod"),
+        penaltyAmount: document.getElementById("penaltyAmount"),
+        background: document.getElementById("background"),
+        peerSituation: document.getElementById("peerSituation"),
+        featureRadios: document.querySelectorAll("input[name='featureInvolved']")
+      }
+    };
+
+    function init() {
+      records = loadRecords();
+      wireTabs();
+      wireCategoryChange();
+      dom.form.addEventListener("submit", onSubmit);
+      renderAll();
+    }
+
+    function loadRecords() {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) { return [...sampleRecords]; }
+      }
+      return [...sampleRecords];
+    }
+
+    function saveRecords() {
+      localStorage.setItem(storageKey, JSON.stringify(records));
+    }
+
+    function wireTabs() {
+      dom.tabs.forEach(tab => {
+        tab.addEventListener("click", () => {
+          dom.tabs.forEach(t => t.classList.remove("active"));
+          dom.sections.forEach(s => s.classList.remove("active"));
+          tab.classList.add("active");
+          document.getElementById(tab.dataset.tab).classList.add("active");
+        });
+      });
+    }
+
+    function wireCategoryChange() {
+      dom.categoryPrimary.addEventListener("change", (e) => {
+        const options = categoryMap[e.target.value] || [];
+        dom.categorySecondary.innerHTML = options.length ? "" : "<option>请先选择一级类别</option>";
+        options.forEach(opt => {
+          const o = document.createElement("option");
+          o.textContent = opt;
+          dom.categorySecondary.appendChild(o);
+        });
+      });
+    }
+
+    function onSubmit(e) {
+      e.preventDefault();
+      const featureSelected = Array.from(dom.inputs.featureRadios).find(r => r.checked);
+      const featureInvolved = featureSelected ? featureSelected.value === "yes" : false;
+      const record = {
+        source: dom.inputs.source.value,
+        issueDate: dom.inputs.issueDate.value,
+        product: dom.inputs.product.value.trim(),
+        categoryPrimary: dom.categoryPrimary.value,
+        categorySecondary: dom.categorySecondary.value,
+        penaltyMethod: dom.inputs.penaltyMethod.value,
+        penaltyAmount: Number(dom.inputs.penaltyAmount.value || 0),
+        featureInvolved,
+        peerSituation: dom.inputs.peerSituation.value.trim(),
+        background: dom.inputs.background.value.trim()
+      };
+      records.unshift(record);
+      saveRecords();
+      dom.form.reset();
+      dom.categorySecondary.innerHTML = "<option>请先选择一级类别</option>";
+      renderAll();
+      alert("记录已保存并同步至台账与可视化。");
+    }
+
+    function renderAll() {
+      renderLedger();
+      renderVisuals();
+    }
+
+    function renderLedger() {
+      dom.ledgerBody.innerHTML = "";
+      records.forEach(rec => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${rec.issueDate || "-"}</td>
+          <td>${rec.source}</td>
+          <td>${rec.product}</td>
+          <td>${rec.categoryPrimary} / ${rec.categorySecondary}</td>
+          <td>${rec.penaltyMethod}</td>
+          <td>${rec.penaltyAmount ? rec.penaltyAmount.toLocaleString() : "-"}</td>
+          <td>${rec.featureInvolved ? "是" : "否"}</td>
+          <td>${rec.peerSituation || "-"}</td>
+          <td>${rec.background || "-"}</td>
+        `;
+        dom.ledgerBody.appendChild(tr);
+      });
+      const total = records.length;
+      const sum = records.reduce((a, c) => a + (c.penaltyAmount || 0), 0);
+      const feature = records.filter(r => r.featureInvolved).length;
+      dom.ledgerSummary.innerHTML = `
+        <span class="pill">记录数 ${total}</span>
+        <span class="pill">处罚金额 ￥${sum.toLocaleString()}</span>
+        <span class="pill">涉及功能改动 ${feature}</span>
+      `;
+    }
+
+    function renderVisuals() {
+      const countBy = (key) => {
+        const m = {};
+        records.forEach(r => { const k = r[key] || "未填"; m[k] = (m[k] || 0) + 1; });
+        return Object.entries(m).map(([label, value]) => ({ label, value }));
+      };
+      drawBars(dom.charts.source, countBy("source"));
+      drawBars(dom.charts.catPrimary, countBy("categoryPrimary"));
+      drawBars(dom.charts.catSecondary, countBy("categorySecondary"));
+      drawBars(dom.charts.penalty, countBy("penaltyMethod"));
+      drawFeatureChart();
+      drawDateChart();
+      drawProducts();
+      drawAmounts();
+      drawBackgroundTags();
+    }
+
+    function drawBars(container, items) {
+      container.innerHTML = "";
+      if (!items.length) { container.textContent = "暂无数据"; return; }
+      const max = Math.max(...items.map(i => i.value));
+      items.sort((a, b) => b.value - a.value);
+      items.forEach(({ label, value }) => {
+        const row = document.createElement("div");
+        row.style.display = "grid";
+        row.style.gridTemplateColumns = "140px 1fr 60px";
+        row.style.alignItems = "center";
+        row.style.gap = "10px";
+        row.innerHTML = `
+          <span style="color: var(--text);">${label}</span>
+          <div class="bar-wrap"><div class="bar" style="width: ${(value / max) * 100}%;"></div></div>
+          <span style="text-align:right; color: var(--muted);">${value}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function drawDateChart() {
+      const map = {};
+      records.forEach(r => {
+        const d = r.issueDate ? new Date(r.issueDate) : null;
+        if (!d) return;
+        const label = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+        map[label] = (map[label] || 0) + 1;
+      });
+      const items = Object.entries(map).map(([label, value]) => ({ label, value }))
+        .sort((a, b) => a.label.localeCompare(b.label));
+      drawBars(dom.charts.date, items);
+    }
+
+    function drawProducts() {
+      const map = {};
+      records.forEach(r => {
+        const key = r.product || "未填";
+        map[key] = (map[key] || 0) + 1;
+      });
+      const items = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      dom.productChips.innerHTML = "";
+      items.forEach(([label, count]) => {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = `${label} · ${count}`;
+        dom.productChips.appendChild(span);
+      });
+    }
+
+    function drawFeatureChart() {
+      const yes = records.filter(r => r.featureInvolved).length;
+      const no = records.length - yes;
+      const items = [{ label: "是", value: yes }, { label: "否", value: no }];
+      drawBars(dom.charts.feature, items);
+    }
+
+    function drawAmounts() {
+      const amounts = records.map(r => r.penaltyAmount || 0).filter(a => a >= 0);
+      const sum = amounts.reduce((a, b) => a + b, 0);
+      const avg = amounts.length ? Math.round(sum / amounts.length) : 0;
+      const max = amounts.length ? Math.max(...amounts) : 0;
+      const cards = [
+        { title: "总金额", value: `￥${sum.toLocaleString()}`, hint: "罚款累积" },
+        { title: "平均金额", value: `￥${avg.toLocaleString()}`, hint: "单次均值" },
+        { title: "最高单次", value: `￥${max.toLocaleString()}`, hint: "峰值" },
+      ];
+      dom.amountStats.innerHTML = cards.map(c => `
+        <div class="stat">
+          <div>
+            <div style="color: var(--muted); font-size:13px;">${c.title}</div>
+            <div style="font-size:20px; font-weight:700;">${c.value}</div>
+          </div>
+          <span class="pill">${c.hint}</span>
+        </div>
+      `).join("");
+      dom.amountSpark.innerHTML = "";
+      const maxVal = Math.max(...amounts, 1);
+      amounts.forEach(a => {
+        const bar = document.createElement("span");
+        bar.style.height = `${(a / maxVal) * 100}%`;
+        dom.amountSpark.appendChild(bar);
+      });
+    }
+
+    function drawBackgroundTags() {
+      const text = records.map(r => r.background || "").join("，");
+      const tokens = text.split(/[，,。；;、\s]/).map(t => t.trim()).filter(t => t.length >= 2);
+      const map = {};
+      tokens.forEach(t => { map[t] = (map[t] || 0) + 1; });
+      const top = Object.entries(map).sort((a, b) => b[1] - a[1]).slice(0, 12);
+      dom.backgroundTags.innerHTML = "";
+      if (!top.length) {
+        dom.backgroundTags.innerHTML = '<span class="pill">暂无背景热词</span>';
+        return;
+      }
+      top.forEach(([t, c]) => {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = `${t} · ${c}`;
+        dom.backgroundTags.appendChild(span);
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
